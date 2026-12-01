@@ -41,3 +41,7 @@ En cada carpeta:
 - `maqueta_hoja_lila.jpg`, `maqueta_libro_abierto.jpg`: composición de referencia (gris = ventana/foto).
 
 La versión 1 (nube, mosaico tejido, montañas en serigrafía) quedó en `primera_hoja_v1.py` y `output/primera_hoja_v1/`.
+
+## 29 horizontal (hoja aparte)
+
+`python3 numero_29.py` → `output/numero_29/`: el 29 con el 2 y el 9 lado a lado, en una hoja horizontal de 29 × 22,1 cm a 300 dpi. Mismos cuadros de 1,15 cm, fragmentos del paisaje y dispersión que la caja. PNG transparente (incluye los puntos blancos del puntillismo) y PDF sobre blanco.
