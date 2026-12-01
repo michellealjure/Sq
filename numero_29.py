@@ -3,7 +3,7 @@ SQ — el 29 solo, en horizontal (2 y 9 lado a lado, según el boceto).
 
 Mismo sistema que la Parte 1 de la caja: retícula de cuadrados de 1,15 cm con
 fragmentos del paisaje puntillista, y la misma dispersión alrededor.
-Hoja: 29 x 22,1 cm horizontal a 300 dpi; el número (24,15 x 12,65 cm) va centrado.
+Hoja: 29 x 22,1 cm horizontal a 300 dpi; el número (24,15 x 12,65 cm) va centrado en ancho,\ny desde abajo entra el paisaje con el mismo borde escalonado y huecos de la caja.
 
 Uso: python3 numero_29.py
 Salida: output/numero_29/
@@ -111,17 +111,19 @@ GH, GW = len(glyph_2), len(glyph_2[0])
 # Hoja horizontal de 29 x 22,1 cm; el número va centrado y la retícula cubre toda la hoja
 W, H = cm(29.0), cm(22.1)
 NUM_W, NUM_H = (GW + GAP + GW) * CELL, GH * CELL
-num_left, num_top = (W - NUM_W) // 2, (H - NUM_H) // 2
-ML = int(np.ceil(num_left / CELL))   # columnas de dispersión a cada lado
-MT = int(np.ceil(num_top / CELL))    # filas de dispersión arriba y abajo
-ncols, nrows = ML + GW + GAP + GW + ML, MT + GH + MT
-ox, oy = num_left - ML * CELL, num_top - MT * CELL  # origen de la retícula (puede ser negativo)
+num_left = (W - NUM_W) // 2
+TOP_ROWS = 2                          # filas de dispersión encima del número
+num_top = TOP_ROWS * CELL
+ML = int(np.ceil(num_left / CELL))    # columnas de dispersión a cada lado
+ncols = ML + GW + GAP + GW + ML
+nrows = int(np.ceil(H / CELL)) + 1
+ox, oy = num_left - ML * CELL, 0      # origen de la retícula
 
 shape = np.zeros((nrows, ncols), bool)
 for r in range(GH):
     for c in range(GW):
-        shape[MT + r, ML + c] = glyph_2[r][c] == "X"
-        shape[MT + r, ML + GW + GAP + c] = glyph_9[r][c] == "X"
+        shape[TOP_ROWS + r, ML + c] = glyph_2[r][c] == "X"
+        shape[TOP_ROWS + r, ML + GW + GAP + c] = glyph_9[r][c] == "X"
 dist = distance_transform_edt(~shape)
 
 # fragmentos del paisaje (misma zona de la foto que en la caja: valle y colinas)
@@ -135,9 +137,27 @@ frag_gap = stylize.last_gap
 canvas = np.empty((H, W, 3), np.float32)
 canvas[:] = PAPER
 alpha = np.zeros((H, W), bool)
+
+# Paisaje que entra desde abajo con borde escalonado (igual que el borde de la caja)
+num_bottom = TOP_ROWS + GH
+LO, HI = num_bottom + 2, num_bottom + 4   # fila del borde: entre 2 y 4 filas bajo el número
+edge = []
+e = num_bottom + 3
+for c in range(ncols):
+    e = int(np.clip(e + RNG.integers(-1, 2), LO, HI))
+    edge.append(e)
+for c in range(ncols):
+    x0, x1 = max(ox + c * CELL, 0), min(ox + (c + 1) * CELL, W)
+    y0 = oy + edge[c] * CELL
+    if x1 > x0 and y0 < H:
+        canvas[y0:, x0:x1] = fragments[y0:, x0:x1]
+        alpha[y0:, x0:x1] = True
+
 count = 0
 for r in range(nrows):
     for c in range(ncols):
+        if r >= edge[c]:
+            continue
         if shape[r, c]:
             n = shape[max(r - 1, 0):r + 2, max(c - 1, 0):c + 2].sum() - 1
             s = float(np.clip(0.80 + 0.16 * (n / 8) + RNG.normal(0, 0.03), 0.76, 0.97))
@@ -159,6 +179,19 @@ for r in range(nrows):
         canvas[ya:yb, xa:xb] = fragments[ya:yb, xa:xb]
         alpha[ya:yb, xa:xb] = True
         count += 1
+
+# Huecos blancos "desprendidos" a celda completa junto al borde del paisaje
+for c in range(ncols):
+    for r in range(edge[c], nrows):
+        k = r - edge[c]
+        if RNG.random() > (0.30 if k == 0 else 0.16 if k == 1 else 0.07):
+            continue
+        x0, y0 = ox + c * CELL, oy + r * CELL
+        xa, ya, xb, yb = max(x0, 0), max(y0, 0), min(x0 + CELL, W), min(y0 + CELL, H)
+        if xb <= xa or yb <= ya or yb > H - cm(0.3):
+            continue
+        canvas[ya:yb, xa:xb] = PAPER
+        alpha[ya:yb, xa:xb] = False
 
 # textura de papel impreso (igual que en la caja)
 grain = zoom(gaussian_filter(RNG.normal(0, 1, (H // 2, W // 2)).astype(np.float32), 0.6), 2, order=1)

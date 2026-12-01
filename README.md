@@ -44,4 +44,4 @@ La versión 1 (nube, mosaico tejido, montañas en serigrafía) quedó en `primer
 
 ## 29 horizontal (hoja aparte)
 
-`python3 numero_29.py` → `output/numero_29/`: el 29 con el 2 y el 9 lado a lado, en una hoja horizontal de 29 × 22,1 cm a 300 dpi. Mismos cuadros de 1,15 cm, fragmentos del paisaje y dispersión que la caja. PNG transparente (incluye los puntos blancos del puntillismo) y PDF sobre blanco.
+`python3 numero_29.py` → `output/numero_29/`: el 29 con el 2 y el 9 lado a lado, en una hoja horizontal de 29 × 22,1 cm a 300 dpi; abajo entra el paisaje con el mismo borde escalonado y huecos blancos de la caja. Mismos cuadros de 1,15 cm, fragmentos del paisaje y dispersión que la caja. PNG transparente (incluye los puntos blancos del puntillismo) y PDF sobre blanco.
